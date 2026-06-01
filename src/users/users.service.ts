@@ -1,10 +1,49 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
+import { User } from './schemas/user.schema';
+import { Model } from 'mongoose';
+import { InjectModel } from '@nestjs/mongoose';
+import { RegisterDto } from 'src/auth/dto/registerUser.dto';
 
 
 @Injectable()
 export class UsersService {
-createUser(registerUserDto: RegisterDto) {
-    return { message: 'User created successfully' };    
+
+   constructor(@InjectModel(User.name) private userModel: Model<User>) {}
+    async createUser(registerUserDto: RegisterDto) {
+
+        try {
+
+
+    return await this.userModel.create({
+        fname: registerUserDto.fname,
+        lname: registerUserDto.lname,
+        email: registerUserDto.email,
+        password: registerUserDto.password,
+
+    });
+        } catch (err:unknown) {
+
+            const e=err as { code?: number };
+
+            const DUPLICATE_KEY_ERROR_CODE = 11000;
+
+            if (e.code === DUPLICATE_KEY_ERROR_CODE) {
+              throw new ConflictException ('Email already exists');
+            }
+
+            throw err;
+        }
+      
+
 
 }
+// ✅ ADD THIS
+  async findByEmail(email: string) {
+    return this.userModel.findOne({ email });
+  }
+
+  async getUserById(id: string) {
+    return this.userModel.findOne({ _id: id });
+  }
+
 }
