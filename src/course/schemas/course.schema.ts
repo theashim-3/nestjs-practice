@@ -10,16 +10,16 @@ export type CourseDocument = HydratedDocument<Course>;
 export class Course {
 
   @Prop( { required: true })
-    name: string;
+    name!: string;
 
     @Prop( { required: true })
-    description: string;
+    description!: string;
 
     @Prop( { required: true , unique: true })
-    level: string;
+    level!: string;
 
     @Prop( { required: true })
-    price: number;
+    price!: number;
 
 
 }

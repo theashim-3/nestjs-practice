@@ -25,7 +25,7 @@ export class AuthService {
         const user = await this.usersService.createUser({ ...registerUserDto, password: hash });
         console.log("Created User:", user);
 
-        const payload ={sub:user._id};
+        const payload ={sub:user._id, role: user.role};
         const token= await this.jwtService.signAsync(payload);
         console.log("Generated JWT Token:", token);
 
@@ -44,7 +44,7 @@ export class AuthService {
             throw new Error('Invalid credentials');
         }
 
-        const payload ={sub:user._id};
+        const payload ={sub:user._id, role: user.role};
         const token= await this.jwtService.signAsync(payload);
         return {access_token: token};
     }
